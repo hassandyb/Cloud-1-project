@@ -1,0 +1,44 @@
+---
+- name: Install UFW 
+  apt:
+    name: ufw
+    state: present
+    update_cache: yes
+
+
+- name: Deny all incoming traffic by default
+  ufw:
+    direction: incoming
+    policy: deny
+
+- name: Allow all outgoing traffic
+  ufw:
+    direction: outgoing
+    policy: allow
+
+- name: allow SSH port 22
+  ufw:
+    rule: allow
+    port: '22'
+    proto: tcp
+    comment: 'SSH'
+
+- name: Allow HTTP port 80
+  ufw:
+    rule: allow
+    port: '80'
+    proto: tcp
+    comment: 'HTTP'
+
+- name: Allow HTTPS port 443
+  ufw:
+    rule: allow
+    port: '443'
+    proto: tcp
+    comment: 'HTTPS'
+
+
+- name: Enable UFW
+  ufw:
+    state: enabled
+

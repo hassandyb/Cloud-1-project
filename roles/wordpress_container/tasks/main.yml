@@ -1,0 +1,36 @@
+
+---
+- name: Build WordPress image
+  shell: |
+    cd /home/hed-dyb/inception/srcs
+    docker compose build wordpress
+  become: yes
+  become_user: hed-dyb
+  args:
+    executable: /bin/bash
+
+- name: Start WordPress container
+  shell: |
+    cd /home/hed-dyb/inception/srcs
+    echo "y" | docker compose up -d wordpress
+  become: yes
+  become_user: hed-dyb
+  args:
+    executable: /bin/bash
+
+- name: Wait for WordPress to start
+  pause:
+    seconds: 20
+
+- name: Verify WordPress is running
+  shell: docker ps --filter "name=wordpress" --filter "status=running"
+  become: yes
+  become_user: hed-dyb
+  register: wordpress_status
+  retries: 10
+  delay: 5
+  until: wordpress_status.stdout != ""
+
+- name: Display WordPress status
+  debug:
+    msg: "WordPress is running!"

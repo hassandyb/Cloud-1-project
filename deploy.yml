@@ -1,0 +1,55 @@
+---
+
+- name: Deploy cloud-1 infrastructure
+  hosts: webservers
+  become: yes
+  roles:
+    - role: docker
+      tags: [infrastructure]
+    
+    - role: security
+      tags: [infrastructure]
+    
+    - role: user_setup
+      tags: [infrastructure]
+  
+  tasks:
+    - name: Flush handlers (restart docker before starting containers)
+      meta: flush_handlers
+      tags: [infrastructure, inception, always]
+
+- name: Deploy inception containers
+  hosts: webservers
+  become: yes
+  roles:
+    - role: copy_inception
+      tags: [inception, always]
+
+    - role: mariadb_container
+      tags: [inception, always]
+
+    - role: wordpress_container
+      tags: [inception, always]
+
+    - role: nginx_container
+      tags: [inception, always]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

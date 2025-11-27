@@ -1,0 +1,43 @@
+---
+
+- name: Build MariaDB image
+  shell: |
+    cd /home/hed-dyb/inception/srcs
+    docker compose build 
+  become: yes
+  become_user: hed-dyb
+  args:
+    executable: /bin/bash
+
+- name: Start MariaDB container  
+  shell: |
+    cd /home/hed-dyb/inception/srcs
+    echo "y" | docker compose up -d mariadb
+  become: yes
+  become_user: hed-dyb
+  args:
+    executable: /bin/bash
+
+- name: Wait for MariaDB to start
+  pause:
+    seconds: 20
+
+- name: Verify MariaDB is running
+  shell: docker ps --filter "name=mariadb" --filter "status=running"
+  become: yes
+  become_user: hed-dyb
+  register: mariadb_status
+  retries: 10
+  delay: 5
+  until: mariadb_status.stdout != ""
+
+- name: Display MariaDB status
+  debug:
+    msg: " MariaDB is running!"
+
+
+
+
+
+
+
